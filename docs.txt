@@ -1,0 +1,113 @@
+Let's break down the complete user journeys for both the sender and the traveler. This will serve as your blueprint for designing every page, every button, and every data flow in your system.
+
+### Sender's Journey: The "I Need to Deliver" Flow
+
+The sender's journey is all about getting a parcel from point A to point B securely and affordably.
+
+1.  **Welcome & Onboarding:**
+    * **Action:** User visits the app/website for the first time.
+    * **UI:** `Landing Page` with a clear Call-to-Action (CTA) like "Send a Parcel."
+    * **User Action:** Clicks "Get Started."
+    * **System Check:** Is the user registered?
+        * **If not:** Redirects to `Registration Page`. User creates an account.
+        * **If yes:** Redirects to `Login Page`. User logs in.
+
+2.  **KYC Verification (Crucial for Trust):**
+    * **Action:** User is logged in but their profile is incomplete.
+    * **UI:** A prominent banner or pop-up on their dashboard: "Please verify your account to send a parcel."
+    * **User Action:** Clicks to the `KYC Verification Page`.
+    * **System Flow:** User uploads a photo of their ID and a selfie. The system marks their KYC status as 'pending' for admin review (simulated).
+
+3.  **Posting a Parcel:**
+    * **Action:** User wants to send a package.
+    * **UI:** `Sender Dashboard` with a clear "Post a Parcel" button.
+    * **User Action:** Clicks the button, navigates to the `Post Parcel Page`.
+    * **System Flow:** User fills in a form with:
+        * `Parcel Origin`
+        * `Parcel Destination`
+        * `Weight` (with max limit)
+        * `Declared Value` (with max limit)
+        * `Category` (dropdown from a pre-defined list)
+        * `Description`
+        * `Preferred Delivery Date`
+    * **System:** The parcel details are saved in the `parcels` collection with a status of 'pending_match'.
+
+4.  **Finding and Requesting a Traveler:**
+    * **Action:** User needs to find someone to deliver their parcel.
+    * **UI:** After posting, the user is redirected to a `Search Results Page` showing potential travelers. This page can also be accessed from a "Find a Traveler" link on the dashboard.
+    * **System Flow:** The system searches the `trips` collection for trips matching the parcel's origin, destination, and weight capacity.
+    * **UI:** A list of `Traveler Profiles` appears, showing:
+        * Traveler's Name/Rating
+        * Trip Route (e.g., Mumbai to Delhi)
+        * Travel Date
+        * Available Weight
+    * **User Action:** The user selects a suitable traveler and clicks "Send Request."
+    * **System:** A new entry is created in the `transactions` collection with a status of 'request_sent', linking the parcel and traveler IDs. The traveler receives a notification.
+
+5.  **Pickup and Tracking:**
+    * **Action:** The traveler has accepted the request.
+    * **UI:** The `Sender Dashboard` shows a new active transaction. On the `Transaction Details Page`, it shows the status as 'accepted' and a countdown to the travel date.
+    * **System Flow:** On the pickup day, both sender and traveler meet.
+    * **UI:** The `Transaction Details Page` shows "Confirm Pickup." The sender provides the OTP to the traveler.
+    * **System Flow:** When the traveler enters the OTP and uploads a pickup photo, the transaction status updates to 'picked_up'. The sender receives a confirmation notification.
+
+6.  **Delivery Confirmation & Payment Release:**
+    * **Action:** The parcel has reached its destination.
+    * **UI:** The `Transaction Details Page` shows "Confirm Delivery." The receiver (or sender) provides the delivery OTP to the traveler.
+    * **System Flow:** When the traveler enters the OTP and uploads a delivery photo, the transaction status updates to 'delivered'. The simulated payment is "released" to the traveler.
+
+7.  **Ratings & Finalization:**
+    * **UI:** The `Transaction Details Page` now prompts the sender to "Rate the Traveler."
+    * **User Action:** The sender leaves a rating and a review.
+    * **System:** The rating is saved in the `ratings` collection, linked to the traveler's profile. The transaction is marked as 'completed'.
+
+---
+
+### Traveler's Journey: The "I Can Deliver" Flow
+
+The traveler's journey is about leveraging their existing travel plans to earn a little extra cash.
+
+1.  **Welcome & Onboarding:**
+    * **Same as the Sender's Journey.** Registration, login, and KYC are the same initial steps.
+
+2.  **KYC Verification:**
+    * **Same as the Sender's Journey.** The traveler must also be verified for security.
+
+3.  **Posting a Trip:**
+    * **Action:** User is planning a trip.
+    * **UI:** `Traveler Dashboard` with a clear "Post a Trip" button.
+    * **User Action:** Clicks the button, navigates to the `Post Trip Page`.
+    * **System Flow:** User fills in a form with:
+        * `Trip Origin`
+        * `Trip Destination`
+        * `Date of Travel`
+        * `Available Weight`
+        * `Price per kg` (simulated)
+    * **System:** The trip details are saved in the `trips` collection with a status of 'active'.
+
+4.  **Receiving a Parcel Request:**
+    * **Action:** A sender finds the traveler's trip and sends a request.
+    * **UI:** A notification appears on the `Traveler Dashboard` or as a pop-up: "You have a new parcel request from [Sender Name]."
+    * **User Action:** Clicks the notification, navigates to the `Transaction Details Page`.
+    * **UI:** This page shows the sender's details, parcel details (what's being sent), and a photo of the parcel. The UI presents two buttons: "Accept" and "Reject."
+    * **User Action:** The traveler reviews the details and clicks "Accept."
+    * **System:** The transaction status is updated from 'request_sent' to 'accepted'. Both the sender and traveler receive a confirmation notification.
+
+5.  **Pickup Confirmation:**
+    * **Action:** The traveler meets the sender.
+    * **UI:** The `Transaction Details Page` shows "Confirm Pickup."
+    * **User Action:** The traveler physically receives the parcel. They click "Confirm Pickup," and the system generates a unique OTP. The traveler uploads a photo of the parcel with the sender.
+    * **System Flow:** The traveler shares the OTP with the sender, who confirms it on their end. The transaction status updates to 'picked_up'.
+
+6.  **Delivery Confirmation & Payment:**
+    * **Action:** The traveler arrives at the destination and meets the receiver.
+    * **UI:** The `Transaction Details Page` now shows "Confirm Delivery."
+    * **User Action:** The traveler hands over the parcel. They click "Confirm Delivery," and the system generates another unique OTP. The traveler uploads a photo of the parcel with the receiver.
+    * **System Flow:** The traveler shares the OTP with the receiver, who confirms it on their end. The transaction status updates to 'delivered', and the simulated payment is "released."
+
+7.  **Ratings & Finalization:**
+    * **UI:** The `Transaction Details Page` prompts the traveler to "Rate the Sender."
+    * **User Action:** The traveler leaves a rating and a review.
+    * **System:** The rating is saved in the `ratings` collection, and the transaction is marked as 'completed'.
+
+

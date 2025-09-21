@@ -1,0 +1,24 @@
+*Sender's Journey:*
+1. Signs up / Logs in.
+2. Verifies their identity (KYC).
+3. Posts a new parcel (origin, destination, weight, value).
+4. Searches for a traveler on that route.
+5. Sends a request to a traveler.
+6. The traveler accepts.
+7. Meets the traveler and confirms pickup (OTP).
+8. Waits for delivery confirmation.
+9. Receives delivery confirmation and rates the traveler.
+10. Raises a dispute if something goes wrong.
+
+*Traveler's Journey:*
+1. Signs up / Logs in.
+2. Verifies their identity (KYC).
+3. Posts a new trip (origin, destination, date, available weight).
+4. Receives a parcel request from a sender.
+5. Reviews the request and accepts or rejects it.
+6. OR, search for parcels on their route and sends a request to the sender.
+7. Meets the sender and confirms pickup (OTP).
+8. Meets the receiver and confirms delivery (OTP).
+9. Receives payment.
+10. Rates the sender.
+11. Raises a dispute if something goes wrong.

@@ -1,72 +1,270 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Menu,
   X,
-  Search,
-  ChevronDown,
   Bell,
   MessageCircle,
   UserCircle,
+  LayoutDashboard,
+  Search,
+  Plane,
+  Send,
+  Package,
+  Settings,
+  HelpCircle,
+  LogOut,
+  ChevronDown,
   MapPin,
 } from "lucide-react";
+import Link from "next/link";
 
-interface NavbarProps {
-  // Props can be added here, such as user data or a state management hook.
-}
-
-const Navbar: React.FC<NavbarProps> = () => {
+const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // This state simulates a user being logged in. In a real app, this would come from an authentication context.
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [userRole, setUserRole] = useState<"sender" | "traveler">("sender");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Define navigation links for non-logged-in users
-  const nonLoggedInLinks = [
-    { name: "Home", href: "#" },
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setActiveDropdown(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Navigation items based on user role
+  const navigationItems = [
     {
-      name: "Products",
-      href: "#",
-      hasDropdown: true,
-      dropdownItems: [
-        { name: "New Arrivals", href: "#" },
-        { name: "Featured", href: "#" },
-        { name: "Categories", href: "#" },
-        { name: "Seasonal", href: "#" },
-      ],
+      name: "Dashboard",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      description: "Overview & quick actions",
+      roles: ["sender", "traveler"],
     },
     {
-      name: "Services",
-      href: "#",
-      hasDropdown: true,
-      dropdownItems: [
-        { name: "Consulting", href: "#" },
-        { name: "Development", href: "#" },
-        { name: "Support", href: "#" },
-        { name: "Training", href: "#" },
-      ],
+      name: "Send Package",
+      href: "/search",
+      icon: Send,
+      description: "Find travelers for your packages",
+      roles: ["sender"],
     },
-    { name: "About", href: "#" },
+    {
+      name: "My Trips",
+      href: "/trips",
+      icon: Plane,
+      description: "Manage your travel routes",
+      roles: ["traveler"],
+    },
+    {
+      name: "Search",
+      href: "/search",
+      icon: Search,
+      description: "Find packages or trips",
+      roles: ["sender", "traveler"],
+    },
+    {
+      name: "Transactions",
+      href: "/dashboard",
+      icon: Package,
+      description: "Track your deliveries",
+      roles: ["sender", "traveler"],
+    },
   ];
+
+  const filteredNavigation = navigationItems.filter((item) =>
+    item.roles.includes(userRole)
+  );
 
   return (
     <header className="fixed top-0 left-0 w-full z-50">
       <nav className="flex justify-between items-center px-8 py-4 backdrop-filter backdrop-saturate-[180%] backdrop-blur-md bg-[var(--nav-bg)] border-b border-[var(--border-color)] shadow-xl transition-all duration-300">
+        {/* Logo */}
         <div className="nav-brand">
-          <a
-            href={isLoggedIn ? "#dashboard" : "#"}
-            className="logo relative text-2xl font-bold uppercase tracking-wider text-[var(--primary-color)] transition-transform duration-300 hover:-translate-y-0.5 hover:text-shadow-[var(--neon-glow)] logo-after"
-            style={{ textShadow: "var(--neon-glow)" }}
+          <Link
+            href="/"
+            className="logo relative text-2xl font-bold uppercase tracking-wider text-[var(--primary-color)] transition-transform duration-300 hover:-translate-y-0.5"
           >
             H2H
-          </a>
+          </Link>
         </div>
 
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center space-x-6">
+          {/* Role Toggle */}
+          <div className="flex items-center bg-[rgba(255,255,255,0.08)] rounded-full p-1 border border-[var(--border-color)]">
+            <button
+              onClick={() => setUserRole("sender")}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-all duration-300 ${
+                userRole === "sender"
+                  ? "bg-blue-500 text-white shadow-lg"
+                  : "text-[var(--text-color)] hover:bg-[rgba(255,255,255,0.1)]"
+              }`}
+            >
+              <Send size={14} className="inline mr-1" />
+              Sender
+            </button>
+            <button
+              onClick={() => setUserRole("traveler")}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-all duration-300 ${
+                userRole === "traveler"
+                  ? "bg-purple-500 text-white shadow-lg"
+                  : "text-[var(--text-color)] hover:bg-[rgba(255,255,255,0.1)]"
+              }`}
+            >
+              <Plane size={14} className="inline mr-1" />
+              Traveler
+            </button>
+          </div>
+
+          {/* Main Navigation Links */}
+          {filteredNavigation.map((item) => {
+            const IconComponent = item.icon;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="group flex items-center gap-2 px-3 py-2 rounded-xl font-medium text-[var(--text-color)] transition-all duration-300 hover:text-[var(--primary-color)] hover:bg-[rgba(255,255,255,0.05)] relative"
+                title={item.description}
+              >
+                <IconComponent size={18} />
+                <span className="hidden lg:inline">{item.name}</span>
+              </Link>
+            );
+          })}
+
+          {/* Location Search */}
+          <div className="relative flex items-center">
+            <input
+              type="text"
+              className="w-[140px] p-2 pl-8 pr-3 rounded-full border border-transparent bg-[rgba(255,255,255,0.08)] text-[var(--text-color)] text-sm transition-all duration-300 focus:outline-none focus:bg-[rgba(255,255,255,0.15)] focus:w-[180px]"
+              placeholder="Location"
+            />
+            <MapPin
+              size={14}
+              className="absolute left-2.5 text-[var(--text-color)]"
+            />
+          </div>
+
+          {/* Right side icons */}
+          <div className="flex items-center space-x-2">
+            {/* Notifications */}
+            <Link
+              href="/notifications"
+              className="relative p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)] group"
+              title="Notifications"
+            >
+              <Bell size={18} color="var(--text-color)" />
+              <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-xs flex items-center justify-center text-white font-bold">
+                3
+              </span>
+            </Link>
+
+            {/* Messages/Support */}
+            <Link
+              href="/support"
+              className="relative p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)] group"
+              title="Support & Messages"
+            >
+              <MessageCircle size={18} color="var(--text-color)" />
+              <span className="absolute -top-1 -right-1 h-4 w-4 bg-green-500 rounded-full text-xs flex items-center justify-center text-white font-bold">
+                2
+              </span>
+            </Link>
+
+            {/* Profile Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() =>
+                  setActiveDropdown(
+                    activeDropdown === "profile" ? null : "profile"
+                  )
+                }
+                className="flex items-center gap-1 p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)]"
+                title="Profile Menu"
+              >
+                <UserCircle size={18} color="var(--text-color)" />
+                <ChevronDown
+                  size={12}
+                  className={`transition-transform duration-300 ${
+                    activeDropdown === "profile" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {/* Dropdown Menu */}
+              {activeDropdown === "profile" && (
+                <div className="absolute top-full right-0 mt-2 w-56 bg-[var(--dropdown-bg)] backdrop-filter backdrop-saturate-[180%] backdrop-blur-md border border-[var(--border-color)] rounded-xl p-2 shadow-xl z-50">
+                  <div className="px-3 py-2 border-b border-[var(--border-color)] mb-2">
+                    <p className="font-semibold text-[var(--text-color)]">
+                      John Doe
+                    </p>
+                    <p className="text-sm text-gray-400 capitalize">
+                      {userRole}
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/dashboard"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)]"
+                    onClick={() => setActiveDropdown(null)}
+                  >
+                    <LayoutDashboard size={16} />
+                    <span>Dashboard</span>
+                  </Link>
+
+                  <Link
+                    href="/trips"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)]"
+                    onClick={() => setActiveDropdown(null)}
+                  >
+                    <Plane size={16} />
+                    <span>My Trips</span>
+                  </Link>
+
+                  <Link
+                    href="/settings"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)]"
+                    onClick={() => setActiveDropdown(null)}
+                  >
+                    <Settings size={16} />
+                    <span>Settings</span>
+                  </Link>
+
+                  <Link
+                    href="/support"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)]"
+                    onClick={() => setActiveDropdown(null)}
+                  >
+                    <HelpCircle size={16} />
+                    <span>Help & Support</span>
+                  </Link>
+
+                  <div className="border-t border-[var(--border-color)] mt-2 pt-2">
+                    <button className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-red-500/10 hover:text-red-400 w-full text-left">
+                      <LogOut size={16} />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu Button */}
         <div className="md:hidden">
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="p-3 bg-[rgba(255,255,255,0.08)] border border-[var(--border-color)] rounded-xl transition-all duration-300 hover:bg-[rgba(255,255,255,0.15)]"
-            aria-label="Toggle menu"
           >
             {isMenuOpen ? (
               <X size={24} color="var(--text-color)" />
@@ -76,146 +274,88 @@ const Navbar: React.FC<NavbarProps> = () => {
           </button>
         </div>
 
-        <div
-          className={`nav-menu ${
-            isMenuOpen ? "flex" : "hidden md:flex"
-          } flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-8 lg:space-x-12 absolute md:relative top-full left-0 w-full md:w-auto p-8 md:p-0 bg-[var(--nav-bg)] md:bg-transparent backdrop-filter backdrop-saturate-[180%] backdrop-blur-md md:backdrop-blur-none transition-all duration-300`}
-        >
-          {/* Conditional rendering for logged-in vs. non-logged-in users */}
-          {isLoggedIn ? (
-            // Logged-In Navigation
-            <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 list-none p-0 m-0">
-              {/* Location Selection with search bar */}
-              <div className="search-container relative flex items-center">
-                <input
-                  type="text"
-                  className="search-input w-[180px] p-2 pl-10 pr-4 rounded-full border border-transparent bg-[rgba(255,255,255,0.08)] text-[var(--text-color)] transition-all duration-300 focus:outline-none focus:bg-[rgba(255,255,255,0.15)] focus:w-[240px] focus:shadow-[0_0_0_2px_rgba(33,150,243,0.3)]"
-                  placeholder="Select Location"
-                />
-                <MapPin
-                  size={18}
-                  className="absolute left-3 text-[var(--text-color)]"
-                />
-              </div>
-
-              {/* Notifications Icon */}
-              <a
-                href="#notifications"
-                className="nav-icon relative p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)]"
+        {/* Mobile Navigation Menu */}
+        {isMenuOpen && (
+          <div className="absolute top-full left-0 w-full bg-[var(--nav-bg)] backdrop-filter backdrop-saturate-[180%] backdrop-blur-md border-b border-[var(--border-color)] p-6 md:hidden">
+            {/* Role Toggle Mobile */}
+            <div className="flex items-center justify-center bg-[rgba(255,255,255,0.08)] rounded-full p-1 border border-[var(--border-color)] mb-6">
+              <button
+                onClick={() => setUserRole("sender")}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                  userRole === "sender"
+                    ? "bg-blue-500 text-white shadow-lg"
+                    : "text-[var(--text-color)] hover:bg-[rgba(255,255,255,0.1)]"
+                }`}
               >
-                <Bell size={24} color="var(--text-color)" />
-                <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full text-xs flex items-center justify-center -mt-1 -mr-1 text-white">
+                <Send size={16} className="inline mr-2" />
+                Sender
+              </button>
+              <button
+                onClick={() => setUserRole("traveler")}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                  userRole === "traveler"
+                    ? "bg-purple-500 text-white shadow-lg"
+                    : "text-[var(--text-color)] hover:bg-[rgba(255,255,255,0.1)]"
+                }`}
+              >
+                <Plane size={16} className="inline mr-2" />
+                Traveler
+              </button>
+            </div>
+
+            {/* Mobile Navigation Links */}
+            <div className="space-y-3">
+              {filteredNavigation.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-[var(--text-color)] transition-all duration-300 hover:text-[var(--primary-color)] hover:bg-[rgba(255,255,255,0.05)]"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <IconComponent size={20} />
+                    <span>{item.name}</span>
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/notifications"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-[var(--text-color)] transition-all duration-300 hover:text-[var(--primary-color)] hover:bg-[rgba(255,255,255,0.05)]"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Bell size={20} />
+                <span>Notifications</span>
+                <span className="ml-auto h-5 w-5 bg-red-500 rounded-full text-xs flex items-center justify-center text-white font-bold">
+                  3
+                </span>
+              </Link>
+
+              <Link
+                href="/support"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-[var(--text-color)] transition-all duration-300 hover:text-[var(--primary-color)] hover:bg-[rgba(255,255,255,0.05)]"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <MessageCircle size={20} />
+                <span>Support</span>
+                <span className="ml-auto h-5 w-5 bg-green-500 rounded-full text-xs flex items-center justify-center text-white font-bold">
                   2
                 </span>
-              </a>
+              </Link>
 
-              {/* Chats Icon */}
-              <a
-                href="#chats"
-                className="nav-icon relative p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)]"
+              <Link
+                href="/settings"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-[var(--text-color)] transition-all duration-300 hover:text-[var(--primary-color)] hover:bg-[rgba(255,255,255,0.05)]"
+                onClick={() => setIsMenuOpen(false)}
               >
-                <MessageCircle size={24} color="var(--text-color)" />
-                <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full text-xs flex items-center justify-center -mt-1 -mr-1 text-white">
-                  5
-                </span>
-              </a>
-
-              {/* Profile Icon with Dropdown */}
-              <div className="relative group">
-                <a
-                  href="#"
-                  className="nav-icon relative flex items-center gap-1 p-2 rounded-full transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)]"
-                >
-                  <UserCircle size={24} color="var(--text-color)" />
-                </a>
-                <ul className="dropdown hidden group-hover:block absolute top-[calc(100%+10px)] right-0 min-w-[180px] bg-[var(--dropdown-bg)] backdrop-filter backdrop-saturate-[180%] backdrop-blur-md border border-[var(--border-color)] rounded-xl p-2 opacity-0 group-hover:opacity-100 transform group-hover:translate-y-0 group-hover:scale-100 shadow-lg transition-all duration-300 dropdown-before z-10">
-                  <li>
-                    <a
-                      href="#profile"
-                      className="block p-3 rounded-xl transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)] hover:translate-x-1"
-                    >
-                      Profile
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#settings"
-                      className="block p-3 rounded-xl transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)] hover:translate-x-1"
-                    >
-                      Settings
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#logout"
-                      className="block p-3 rounded-xl transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)] hover:translate-x-1"
-                    >
-                      Sign Out
-                    </a>
-                  </li>
-                </ul>
-              </div>
+                <Settings size={20} />
+                <span>Settings</span>
+              </Link>
             </div>
-          ) : (
-            // Non-Logged-In Navigation
-            <ul className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 list-none p-0 m-0">
-              {nonLoggedInLinks.map((link) => (
-                <li
-                  key={link.name}
-                  className={`relative group ${
-                    link.hasDropdown ? "has-dropdown" : ""
-                  }`}
-                >
-                  <a
-                    href={link.href}
-                    className="nav-link relative flex items-center gap-1 font-medium text-[var(--text-color)] p-2 rounded-xl transition-all duration-300 hover:text-[var(--primary-color)] hover:shadow-2xl hover:bg-[rgba(255,255,255,0.05)] hover:-translate-y-0.5"
-                  >
-                    {link.name}
-                    {link.hasDropdown && (
-                      <ChevronDown
-                        size={14}
-                        className="transition-transform duration-300 group-hover:rotate-180"
-                      />
-                    )}
-                  </a>
-                  {link.hasDropdown && (
-                    <ul className="dropdown hidden group-hover:block absolute top-[calc(100%+10px)] left-0 min-w-[220px] bg-[var(--dropdown-bg)] backdrop-filter backdrop-saturate-[180%] backdrop-blur-md border border-[var(--border-color)] rounded-xl p-2 opacity-0 group-hover:opacity-100 transform group-hover:translate-y-0 group-hover:scale-100 shadow-lg transition-all duration-300 dropdown-before z-10">
-                      {link.dropdownItems.map((item) => (
-                        <li key={item.name}>
-                          <a
-                            href={item.href}
-                            className="block p-3 rounded-xl transition-all duration-300 hover:bg-[rgba(33,150,243,0.15)] hover:text-[var(--primary-color)] hover:translate-x-1"
-                          >
-                            {item.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-              {/* Sign In button for non-logged-in users */}
-              <li className="nav-item ml-auto">
-                <a
-                  href="#signin"
-                  className="px-4 py-2 font-semibold bg-[var(--primary-color)] text-white rounded-xl transition-transform duration-300 hover:bg-blue-700"
-                >
-                  Sign In
-                </a>
-              </li>
-            </ul>
-          )}
-        </div>
+          </div>
+        )}
       </nav>
-      {/* Temporary button to toggle user state for demonstration */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          onClick={() => setIsLoggedIn(!isLoggedIn)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-        >
-          {isLoggedIn ? "Log Out" : "Log In"}
-        </button>
-      </div>
     </header>
   );
 };
