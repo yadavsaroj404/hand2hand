@@ -1,5 +1,8 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import Link from "next/link";
 import {
   Mail,
   Lock,
@@ -10,6 +13,7 @@ import {
   Plane,
   Shield,
   CheckCircle,
+  AlertCircle,
 } from "lucide-react";
 
 // Define types for the login form state
@@ -19,6 +23,9 @@ interface LoginFormState {
 }
 
 const LoginPage: React.FC = () => {
+  const router = useRouter();
+  const { login } = useAuth();
+  
   const [formState, setFormState] = useState<LoginFormState>({
     email: "",
     password: "",
@@ -27,21 +34,29 @@ const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [rememberMe, setRememberMe] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
 
-  // Placeholder function for handling form submission
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  // Handle form submission with actual authentication
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+    setError("");
 
-    // Simulate an API call
-    console.log("Attempting login with:", formState);
-
-    // Placeholder for actual login logic
-    setTimeout(() => {
-      console.log("Login successful!");
+    try {
+      const response = await login(formState.email, formState.password);
+      
+      if (response.success) {
+        // Redirect to dashboard on successful login
+        router.push('/dashboard');
+      } else {
+        setError(response.message || 'Login failed');
+      }
+    } catch (error) {
+      setError('An unexpected error occurred');
+      console.error('Login error:', error);
+    } finally {
       setIsLoading(false);
-      // In a real app, you would redirect the user or save a token here
-    }, 2000);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,6 +170,14 @@ const LoginPage: React.FC = () => {
             </div>
 
             <form className="space-y-4" onSubmit={handleLogin}>
+              {/* Error Message */}
+              {error && (
+                <div className="flex items-center gap-3 p-3 bg-red-900/20 border border-red-500/30 rounded-xl text-red-300">
+                  <AlertCircle size={20} />
+                  <span className="text-sm">{error}</span>
+                </div>
+              )}
+
               {/* Email Input */}
               <div>
                 <label
@@ -327,12 +350,12 @@ const LoginPage: React.FC = () => {
             <div className="mt-4 text-center">
               <p className="text-sm text-gray-400">
                 Don't have an account?{" "}
-                <a
-                  href="#"
+                <Link
+                  href="/signup"
                   className="font-medium text-blue-400 hover:text-blue-300 transition-colors"
                 >
                   Create one now
-                </a>
+                </Link>
               </p>
             </div>
           </div>

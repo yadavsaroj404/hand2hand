@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { useParams } from "next/navigation";
 
 // Mock data to simulate fetching a post from the database
 const mockPosts = {
@@ -30,7 +31,7 @@ const mockPosts = {
     origin: "London, UK",
     destination: "New York, USA",
     deliveryDeadline: "2024-12-25",
-    paymentOffer: 150,
+    paymentOffer: 350,
     description:
       "Urgent business documents that need to be delivered to a client before the end of the year. Please handle with care.",
     status: "active",
@@ -38,7 +39,7 @@ const mockPosts = {
     images: [
       "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?w=400&h=300&fit=crop"
+      "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?w=400&h=300&fit=crop",
     ],
   },
   traveler456: {
@@ -51,7 +52,7 @@ const mockPosts = {
     departureDate: "2024-12-10",
     arrivalDate: "2024-12-12",
     availableSpace: "Medium",
-    pricePerKg: 10,
+    pricePerKg: 100,
     description:
       "I'll be driving from Paris to London and have plenty of space in my car. Can accommodate medium-sized packages. Looking for a trustworthy sender.",
     status: "active",
@@ -60,7 +61,7 @@ const mockPosts = {
       "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494515843206-f3117d3f51b7?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop"
+      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop",
     ],
   },
 };
@@ -90,11 +91,13 @@ const PostDetailsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const params = useParams();
+  const postId = params.id;
 
   useEffect(() => {
     // Simulate fetching post and user
-    const fetchedPost = Object.values(mockPosts)[0];
-    const fetchedUser = Object.values(mockUsers)[0];
+    const fetchedPost = Object.values(mockPosts)[postId === "abc" ? 0 : 1];
+    const fetchedUser = Object.values(mockUsers)[postId === "abc" ? 0 : 1];
     setPost(fetchedPost as PostType);
     setUser(fetchedUser as UserType);
     setIsLoading(false);
@@ -120,15 +123,15 @@ const PostDetailsPage = () => {
   // Image Gallery Component
   const ImageGallery = () => {
     if (!post || !post.images || post.images.length === 0) return null;
-    
+
     const nextImage = () => {
-      setCurrentImageIndex((prev) => 
+      setCurrentImageIndex((prev) =>
         prev === post.images.length - 1 ? 0 : prev + 1
       );
     };
-    
+
     const prevImage = () => {
-      setCurrentImageIndex((prev) => 
+      setCurrentImageIndex((prev) =>
         prev === 0 ? post.images.length - 1 : prev - 1
       );
     };
@@ -139,16 +142,20 @@ const PostDetailsPage = () => {
           <Camera className="text-blue-400" />
           {post.role === "sender" ? "Package Images" : "Trip & Vehicle Photos"}
         </h3>
-        
+
         <div className="relative">
           {/* Main Image Display */}
           <div className="relative w-full h-80 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-800 to-gray-900 shadow-xl">
             <img
               src={post.images[currentImageIndex]}
-              alt={post.role === "sender" ? `Package image ${currentImageIndex + 1}` : `Trip image ${currentImageIndex + 1}`}
+              alt={
+                post.role === "sender"
+                  ? `Package image ${currentImageIndex + 1}`
+                  : `Trip image ${currentImageIndex + 1}`
+              }
               className="w-full h-full object-cover transition-all duration-500 hover:scale-105"
             />
-            
+
             {/* Navigation Arrows */}
             {post.images.length > 1 && (
               <>
@@ -166,7 +173,7 @@ const PostDetailsPage = () => {
                 </button>
               </>
             )}
-            
+
             {/* Image Counter */}
             {post.images.length > 1 && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm backdrop-blur-sm">
@@ -174,7 +181,7 @@ const PostDetailsPage = () => {
               </div>
             )}
           </div>
-          
+
           {/* Thumbnail Strip */}
           {post.images.length > 1 && (
             <div className="flex gap-3 mt-4 overflow-x-auto pb-2">
@@ -184,8 +191,8 @@ const PostDetailsPage = () => {
                   onClick={() => setCurrentImageIndex(index)}
                   className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
                     index === currentImageIndex
-                      ? 'border-blue-400 scale-105'
-                      : 'border-gray-600 hover:border-gray-400'
+                      ? "border-blue-400 scale-105"
+                      : "border-gray-600 hover:border-gray-400"
                   }`}
                 >
                   <img
@@ -198,11 +205,11 @@ const PostDetailsPage = () => {
             </div>
           )}
         </div>
-        
+
         {/* Image Context Info */}
         <div className="mt-4 p-4 bg-gradient-to-r from-blue-900/30 to-purple-900/20 rounded-xl border border-blue-700/30">
           <p className="text-blue-200 text-sm">
-            {post.role === "sender" 
+            {post.role === "sender"
               ? "📦 Package photos help travelers understand size, condition, and handling requirements"
               : "🚗 Trip photos show vehicle space, route conditions, and provide transparency for senders"}
           </p>
@@ -249,7 +256,7 @@ const PostDetailsPage = () => {
             </h3>
             <div className="text-gray-300 text-lg">
               <span className="font-semibold text-white">Offered Amount:</span>{" "}
-              ${sender.paymentOffer}
+              Rs {sender.paymentOffer}
             </div>
           </div>
         </div>
@@ -297,7 +304,7 @@ const PostDetailsPage = () => {
               </div>
               <div className="text-gray-300">
                 <span className="font-semibold text-white">Price Per Kg:</span>{" "}
-                ${traveler.pricePerKg}
+                Rs {traveler.pricePerKg}
               </div>
             </div>
           </div>

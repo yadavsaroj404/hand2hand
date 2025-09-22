@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
+import Link from "next/link";
 
 // Move mock data outside component to prevent recreation on every render
 const dummyAvatarUrl = "https://placehold.co/100x100/1e40af/ffffff?text=User";
@@ -756,7 +757,8 @@ export default function SearchPage() {
                             (post as any).priority
                           )}`}
                         >
-                          {(post as any).priority?.toUpperCase() || 'NORMAL'} PRIORITY
+                          {(post as any).priority?.toUpperCase() || "NORMAL"}{" "}
+                          PRIORITY
                         </div>
                       )}
                     </>
@@ -792,13 +794,15 @@ export default function SearchPage() {
               </div>
 
               {/* Action Button */}
-              <button
-                className={`${
-                  viewMode === "grid" ? "mt-6 w-full" : "flex-shrink-0"
-                } px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold shadow-lg hover:from-blue-700 hover:to-purple-700 hover:shadow-xl transition-all duration-300 transform hover:scale-105 group-hover:shadow-blue-500/25`}
-              >
-                {userRole === "traveler" ? "View Request" : "View Trip"}
-              </button>
+              <Link href={userRole === "traveler" ? "/post/abc" : "/post/123"}>
+                <button
+                  className={`${
+                    viewMode === "grid" ? "mt-6 w-full" : "flex-shrink-0"
+                  } px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold shadow-lg hover:from-blue-700 hover:to-purple-700 hover:shadow-xl transition-all duration-300 transform hover:scale-105 group-hover:shadow-blue-500/25 cursor-pointer`}
+                >
+                  {userRole === "traveler" ? "View Request" : "View Trip"}
+                </button>
+              </Link>
 
               {/* Hover Glow Effect */}
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-600/0 to-purple-600/0 group-hover:from-blue-600/10 group-hover:to-purple-600/10 transition-all duration-500 pointer-events-none"></div>

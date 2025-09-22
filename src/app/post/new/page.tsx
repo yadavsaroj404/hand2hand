@@ -33,7 +33,6 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import Image from "next/image";
 
 // Define user role type (this would come from Redux in the future)
 type UserRole = "sender" | "traveler";

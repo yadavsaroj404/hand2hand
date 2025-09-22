@@ -1,0 +1,15 @@
+/
+/login
+/signup
+/kyc
+/dashboard
+/search
+/post/abc
+/post/123
+/post/new
+/settings
+/support
+/transaction/abc
+/trips
+/profile
+/chat

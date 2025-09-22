@@ -1,5 +1,8 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import Link from "next/link";
 import {
   Mail,
   Lock,
@@ -11,28 +14,41 @@ import {
   Package,
   Plane,
   UserPlus,
+  AlertCircle,
+  Phone,
 } from "lucide-react";
 
 // Define types for the signup form state
 interface SignupFormState {
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  phone: string;
   password: string;
   confirmPassword: string;
+  agreeToTerms: boolean;
 }
 
 const SignupPage: React.FC = () => {
+  const router = useRouter();
+  const { signup } = useAuth();
+  
   const [formState, setFormState] = useState<SignupFormState>({
-    fullName: "",
+    firstName: "",
+    lastName: "",
     email: "",
+    phone: "",
     password: "",
     confirmPassword: "",
+    agreeToTerms: false,
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [passwordStrength, setPasswordStrength] = useState<string>("");
   const [passwordsMatch, setPasswordsMatch] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
 
   // Function to check password strength and update state
   const checkPasswordStrength = (password: string) => {
@@ -94,24 +110,54 @@ const SignupPage: React.FC = () => {
   };
 
   // Placeholder function for handling form submission
-  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
+    
+    // Validation checks
     if (formState.password !== formState.confirmPassword) {
       setPasswordsMatch(false);
+      setError("Passwords do not match");
       return;
     }
+    
+    if (!formState.agreeToTerms) {
+      setError("Please agree to the terms and conditions");
+      return;
+    }
+    
+    if (passwordStrength === "Weak") {
+      setError("Please choose a stronger password");
+      return;
+    }
+    
     setPasswordsMatch(true);
     setIsLoading(true);
 
-    // Simulate an API call
-    console.log("Attempting signup with:", formState);
+    try {
+      const userData = {
+        firstName: formState.firstName,
+        lastName: formState.lastName,
+        email: formState.email,
+        phone: formState.phone,
+        password: formState.password,
+        role: 'sender' as const, // Default role - users can switch later in settings
+      };
 
-    // Placeholder for actual signup logic
-    setTimeout(() => {
-      console.log("Signup successful!");
+      const response = await signup(userData);
+      
+      if (response.success) {
+        // Redirect to dashboard on successful signup
+        router.push('/dashboard');
+      } else {
+        setError(response.message || 'Signup failed');
+      }
+    } catch (error) {
+      setError('An unexpected error occurred');
+      console.error('Signup error:', error);
+    } finally {
       setIsLoading(false);
-      // In a real app, you would redirect the user or save a token here
-    }, 2000);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -161,8 +207,8 @@ const SignupPage: React.FC = () => {
               🎉 Join Our Community!
             </h2>
             <p className="text-sm text-gray-300">
-              Start earning money by delivering packages or send your parcels
-              with trusted travelers worldwide.
+              Create your account and choose your mode - send packages or deliver them.
+              You can switch between sender and traveler roles anytime from settings.
             </p>
           </div>
 
@@ -256,29 +302,61 @@ const SignupPage: React.FC = () => {
                 </div>
 
                 <form className="space-y-4" onSubmit={handleSignup}>
-                  {/* Full Name Input */}
-                  <div className="group">
-                    <label
-                      htmlFor="fullName"
-                      className="block text-sm font-medium text-gray-300 mb-2 group-focus-within:text-blue-400 transition-colors"
-                    >
-                      Full Name
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="h-5 w-5 text-blue-400 group-focus-within:text-blue-300 transition-colors" />
+                  {/* Error Message */}
+                  {error && (
+                    <div className="flex items-center gap-3 p-3 bg-red-900/20 border border-red-500/30 rounded-xl text-red-300">
+                      <AlertCircle size={20} />
+                      <span className="text-sm">{error}</span>
+                    </div>
+                  )}
+
+                  {/* Name Fields */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="group">
+                      <label
+                        htmlFor="firstName"
+                        className="block text-sm font-medium text-gray-300 mb-2 group-focus-within:text-blue-400 transition-colors"
+                      >
+                        First Name
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <User className="h-5 w-5 text-blue-400 group-focus-within:text-blue-300 transition-colors" />
+                        </div>
+                        <input
+                          id="firstName"
+                          name="firstName"
+                          type="text"
+                          autoComplete="given-name"
+                          required
+                          className="block w-full pl-10 pr-3 py-2.5 border border-blue-700/30 rounded-xl bg-blue-900/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-blue-800/30 transition-all duration-200 hover:border-blue-600/50"
+                          placeholder="First name"
+                          value={formState.firstName}
+                          onChange={handleInputChange}
+                        />
                       </div>
-                      <input
-                        id="fullName"
-                        name="fullName"
-                        type="text"
-                        autoComplete="name"
-                        required
-                        className="block w-full pl-10 pr-3 py-2.5 border border-blue-700/30 rounded-xl bg-blue-900/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-blue-800/30 transition-all duration-200 hover:border-blue-600/50"
-                        placeholder="Enter your full name"
-                        value={formState.fullName}
-                        onChange={handleInputChange}
-                      />
+                    </div>
+
+                    <div className="group">
+                      <label
+                        htmlFor="lastName"
+                        className="block text-sm font-medium text-gray-300 mb-2 group-focus-within:text-blue-400 transition-colors"
+                      >
+                        Last Name
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="lastName"
+                          name="lastName"
+                          type="text"
+                          autoComplete="family-name"
+                          required
+                          className="block w-full px-3 py-2.5 border border-blue-700/30 rounded-xl bg-blue-900/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-blue-800/30 transition-all duration-200 hover:border-blue-600/50"
+                          placeholder="Last name"
+                          value={formState.lastName}
+                          onChange={handleInputChange}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -303,6 +381,32 @@ const SignupPage: React.FC = () => {
                         className="block w-full pl-10 pr-3 py-2.5 border border-blue-700/30 rounded-xl bg-blue-900/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-blue-800/30 transition-all duration-200 hover:border-blue-600/50"
                         placeholder="Enter your email"
                         value={formState.email}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Phone Input */}
+                  <div className="group">
+                    <label
+                      htmlFor="phone"
+                      className="block text-sm font-medium text-gray-300 mb-2 group-focus-within:text-blue-400 transition-colors"
+                    >
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Phone className="h-5 w-5 text-blue-400 group-focus-within:text-blue-300 transition-colors" />
+                      </div>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        required
+                        className="block w-full pl-10 pr-3 py-2.5 border border-blue-700/30 rounded-xl bg-blue-900/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-blue-800/30 transition-all duration-200 hover:border-blue-600/50"
+                        placeholder="Enter your phone number"
+                        value={formState.phone}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -477,6 +581,31 @@ const SignupPage: React.FC = () => {
                     )}
                   </div>
 
+                  {/* Terms and Conditions */}
+                  <div className="flex items-start gap-3">
+                    <input
+                      id="agreeToTerms"
+                      name="agreeToTerms"
+                      type="checkbox"
+                      checked={formState.agreeToTerms}
+                      onChange={(e) => setFormState({...formState, agreeToTerms: e.target.checked})}
+                      className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700"
+                    />
+                    <label
+                      htmlFor="agreeToTerms"
+                      className="text-sm text-gray-300"
+                    >
+                      I agree to the{" "}
+                      <Link href="/terms" className="text-blue-400 hover:text-blue-300 underline">
+                        Terms of Service
+                      </Link>{" "}
+                      and{" "}
+                      <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline">
+                        Privacy Policy
+                      </Link>
+                    </label>
+                  </div>
+
                   {/* Signup Button */}
                   <button
                     type="submit"
@@ -484,13 +613,15 @@ const SignupPage: React.FC = () => {
                       isLoading ||
                       !passwordsMatch ||
                       formState.password.length === 0 ||
-                      passwordStrength === "Weak"
+                      passwordStrength === "Weak" ||
+                      !formState.agreeToTerms
                     }
                     className={`group relative w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl text-white font-bold text-sm transition-all duration-300 transform overflow-hidden cursor-pointer disabled:cursor-not-allowed ${
                       isLoading ||
                       !passwordsMatch ||
                       formState.password.length === 0 ||
-                      passwordStrength === "Weak"
+                      passwordStrength === "Weak" ||
+                      !formState.agreeToTerms
                         ? "bg-gray-600/50 cursor-not-allowed text-gray-400"
                         : "bg-gradient-to-r from-blue-600 via-blue-700 to-purple-600 hover:from-blue-700 hover:via-blue-800 hover:to-purple-700 hover:scale-[1.02] shadow-lg hover:shadow-xl hover:shadow-blue-500/25 active:scale-[0.98]"
                     }`}
@@ -583,13 +714,13 @@ const SignupPage: React.FC = () => {
                 <div className="mt-4 text-center">
                   <p className="text-sm text-gray-400">
                     Already have an account?{" "}
-                    <a
-                      href="#"
+                    <Link
+                      href="/login"
                       className="font-medium text-blue-400 hover:text-blue-300 transition-colors relative group"
                     >
                       <span className="relative z-10">Sign in now</span>
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-400 group-hover:w-full transition-all duration-300"></span>
-                    </a>
+                    </Link>
                   </p>
                 </div>
               </div>

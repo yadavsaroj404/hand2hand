@@ -1,0 +1,68 @@
+{
+  "demoUsers": [
+    {
+      "role": "sender",
+      "email": "john@example.com",
+      "password": "password123",
+      "name": "John Doe",
+      "description": "Experienced sender with high ratings"
+    },
+    {
+      "role": "traveler", 
+      "email": "jane@example.com",
+      "password": "password123",
+      "name": "Jane Smith",
+      "description": "Frequent traveler with excellent delivery record"
+    },
+    {
+      "role": "sender",
+      "email": "demo@sender.com", 
+      "password": "demo123",
+      "name": "Demo Sender",
+      "description": "Demo account for testing sender features"
+    },
+    {
+      "role": "traveler",
+      "email": "demo@traveler.com",
+      "password": "demo123", 
+      "name": "Demo Traveler",
+      "description": "Demo account for testing traveler features"
+    },
+    {
+      "role": "admin",
+      "email": "admin@h2h.com",
+      "password": "admin123",
+      "name": "Admin User", 
+      "description": "Administrative account with full access"
+    }
+  ],
+  "testCredentials": {
+    "quickTest": {
+      "sender": {
+        "email": "demo@sender.com",
+        "password": "demo123"
+      },
+      "traveler": {
+        "email": "demo@traveler.com", 
+        "password": "demo123"
+      }
+    },
+    "production": {
+      "john": {
+        "email": "john@example.com",
+        "password": "password123"
+      },
+      "jane": {
+        "email": "jane@example.com",
+        "password": "password123"
+      }
+    }
+  },
+  "features": {
+    "authentication": "Working with localStorage persistence",
+    "userRoles": ["sender", "traveler"],
+    "dashboard": "Functional with real data integration",
+    "search": "TypeScript search for trips and packages",
+    "mockBackend": "Complete CRUD operations with TypeScript"
+  }
+}

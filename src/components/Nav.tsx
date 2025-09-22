@@ -70,6 +70,20 @@ const Navbar = () => {
       icon: Search,
       description: "Find packages or trips",
       roles: ["sender", "traveler"],
+      children: [
+        {
+          name: "Find Travelers",
+          href: "/search/trips",
+          description: "Search for travelers on your route",
+          roles: ["sender"]
+        },
+        {
+          name: "Find Packages", 
+          href: "/search/packages",
+          description: "Search for packages to deliver",
+          roles: ["traveler"]
+        }
+      ]
     },
     {
       name: "Transactions",
